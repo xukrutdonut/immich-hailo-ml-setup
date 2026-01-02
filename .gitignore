@@ -1,0 +1,48 @@
+# Logs
+*.log
+logs/
+*.log.*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Docker
+.docker/
+
+# Secrets
+.env
+*.key
+*.pem
+*.crt
+
+# Backups
+*.backup
+*.bak
+*.tar.gz
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Modelos grandes (opcional, descomentar si no quieres subir modelos)
+# models/*.onnx
+# models/*.hef
+# hailo_libs/
+
+# Datos temporales
+/tmp/
+*.tmp

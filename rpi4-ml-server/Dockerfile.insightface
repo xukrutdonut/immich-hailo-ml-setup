@@ -1,0 +1,26 @@
+FROM python:3.11-slim
+
+# Instalar dependencias del sistema
+RUN apt-get update && apt-get install -y     curl     wget     build-essential     libglib2.0-0     libsm6     libxext6     libxrender-dev     libgomp1     && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copiar requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copiar código fuente
+COPY app.py .
+COPY config.py .
+
+# Crear directorios
+RUN mkdir -p /app/logs /app/models
+
+# Exponer puerto
+EXPOSE 3003
+
+# Variables de entorno
+ENV PYTHONUNBUFFERED=1     FLASK_ENV=production
+
+# Comando de inicio
+CMD ["python", "app.py"]

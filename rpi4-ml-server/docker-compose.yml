@@ -1,0 +1,30 @@
+services:
+  immich-hailo-ml-unified:
+    build: .
+    container_name: immich-hailo-ml-unified
+    restart: unless-stopped
+    network_mode: host
+    privileged: true
+    devices:
+      - "/dev/hailo0:/dev/hailo0"
+    volumes:
+      - ./logs:/app/logs
+      - ./models:/app/models
+      - /usr/share/hailo-models:/models:ro
+      - /lib/modules:/lib/modules:ro
+      - /sys:/sys:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FLASK_ENV=production
+      - LOG_LEVEL=INFO
+      - DB_HOSTNAME=192.168.0.193
+      - DB_PORT=5432
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - DB_DATABASE_NAME=immich
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3003/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
