@@ -1,0 +1,8 @@
+FROM debian:trixie
+COPY hf-files/ /
+RUN ldconfig
+RUN apt-get update && apt-get install -y --no-install-recommends python3-pip python3-venv && rm -rf /var/lib/apt/lists/*
+RUN pip3 install --break-system-packages argcomplete contextlib2 future netaddr
+WORKDIR /app
+CMD ["bash"]
+RUN cp -a /home/arkantu/.local/lib/python3.13/site-packages/numpy /home/arkantu/.local/lib/python3.13/site-packages/numpy-1.26.4.dist-info /usr/lib/python3/dist-packages/
