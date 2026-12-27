@@ -89,7 +89,38 @@ def ping():
     return PlainTextResponse("pong")
 
 
-def _predict_impl(
+import time as _time
+from collections import deque as _deque
+
+_BUSY = _deque()
+_INF_TOTAL = 0
+
+
+@app.get("/metrics")
+def metrics():
+    now = _time.monotonic()
+    while _BUSY and now - _BUSY[0][0] > 60.0:
+        _BUSY.popleft()
+    return {
+        "hailo_available": True,
+        "engine": "hailo",
+        "busy_ms_last60s": int(sum(m for _, m in _BUSY)),
+        "inferences_total": _INF_TOTAL,
+    }
+
+
+def _predict_impl(*a, **kw):
+    global _INF_TOTAL
+    t0 = _time.monotonic()
+    try:
+        return _predict_inner(*a, **kw)
+    finally:
+        ms = (_time.monotonic() - t0) * 1000
+        _BUSY.append((t0, ms))
+        _INF_TOTAL += 1
+
+
+def _predict_inner(
     entries: str,
     img_bytes: Optional[bytes],
     text: Optional[str],
